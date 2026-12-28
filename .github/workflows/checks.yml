@@ -42,6 +42,27 @@ jobs:
             exit 1
           fi
 
+  # build.yml builds the release pull request once, when it opens; a later push to staging does not rebuild.
+  # The new head then has no build, and release.yml would refuse to publish it: say so here, in seconds.
+  build-current:
+    if: github.event_name == 'pull_request' && github.base_ref == 'release' && github.event.action == 'synchronize'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: The pull request's head has a build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          runs=$(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --commit "$HEAD_SHA" --json databaseId -q length)
+          if [ "$runs" = 0 ]; then
+            echo "::error::staging moved on to $HEAD_SHA after the release build. Build it once with" \
+              "'gh workflow run build.yml --ref staging', then re-run this check."
+            exit 1
+          fi
+
   # A release is tagged v<version>, so a pull request into release needs a version that is not released yet.
   version:
     if: github.event_name == 'pull_request' && github.base_ref == 'release'

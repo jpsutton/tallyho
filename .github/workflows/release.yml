@@ -1,5 +1,5 @@
 # Publish on merge into release, without rebuilding: the pull request from staging already ran the
-# full build (build.yml), so this takes that run's APK, signs it and releases it:
+# full build (build.yml) of its head, so this takes that run's APK, signs it and releases it:
 #   - zipalign + apksigner with the APK key (TALLYHO_APK_KEYSTORE). Android refuses an update
 #     signed by another key, so it must never change. Without the secret the release is skipped.
 #   - tag v<version> and a GitHub Release with tallyho-<version>.apk and
@@ -63,9 +63,11 @@ jobs:
               echo "::error::release differs from the merged staging head $head; its build would not match"
               exit 1
             fi
+            # The pull request's build, or a manual one of the same commit (after staging moved on, see
+            # build.yml). A succeeded one first; else the newest, to wait for or report.
             run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --commit "$head" \
-                    --json databaseId,event \
-                    -q 'map(select(.event == "pull_request")) | .[0].databaseId')
+                    --json databaseId,conclusion \
+                    -q '(map(select(.conclusion == "success")) + .) | .[0].databaseId')
           else
             dry_run=true
             head=$GITHUB_SHA

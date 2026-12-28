@@ -2,6 +2,8 @@ package io.github.jpsutton.tallyho.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -99,15 +102,32 @@ fun SetupScreen(vm: TallyViewModel) {
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    OutlinedTextField(
-                        value = vm.target,
-                        onValueChange = vm::setTargetText,
-                        label = { Text("Play to (optional)") },
-                        placeholder = { Text("No limit") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Text("How it ends", style = MaterialTheme.typography.titleSmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                        Presets.forEach { preset ->
+                            SuggestionChip(onClick = { vm.applyPreset(preset) }, label = { Text(preset.name) })
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedTextField(
+                            value = vm.target,
+                            onValueChange = vm::setTargetText,
+                            label = { Text("Play to") },
+                            placeholder = { Text("Any score") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = vm.roundLimit,
+                            onValueChange = vm::setRoundLimitText,
+                            label = { Text("Rounds") },
+                            placeholder = { Text("No limit") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                     Row(
                         Modifier.fillMaxWidth().clickable { vm.lowWins = !vm.lowWins },
                         verticalAlignment = Alignment.CenterVertically,
@@ -115,7 +135,7 @@ fun SetupScreen(vm: TallyViewModel) {
                         Column(Modifier.weight(1f)) {
                             Text("Lowest score wins")
                             Text(
-                                "Golf, Hearts and the like",
+                                "Shanghai rummy, golf, Hearts and the like",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Board.Muted,
                             )
@@ -133,3 +153,14 @@ fun SetupScreen(vm: TallyViewModel) {
         }
     }
 }
+
+/** A common way to end a game, filled into the setup form by its chip. The form stays editable. */
+data class Preset(val name: String, val target: Int?, val roundLimit: Int?, val lowWins: Boolean)
+
+val Presets = listOf(
+    Preset("Shanghai rummy", target = null, roundLimit = 7, lowWins = true),
+    Preset("Golf (9 holes)", target = null, roundLimit = 9, lowWins = true),
+    Preset("Hearts", target = 100, roundLimit = null, lowWins = true),
+    Preset("First to 500", target = 500, roundLimit = null, lowWins = false),
+    Preset("Open-ended", target = null, roundLimit = null, lowWins = false),
+)
