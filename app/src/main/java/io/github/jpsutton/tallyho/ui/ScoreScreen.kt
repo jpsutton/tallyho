@@ -54,12 +54,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jpsutton.tallyho.game.Match
 
-/** The scoreboard: one card per player, tap +1/-1 or open the keypad for any amount. */
+/**
+ * The scoreboard: one card per player with their total. Score a whole round at once with the button at the bottom
+ * (any points for everyone), or a player at a time with +1/-1 and the keypad, into the round in progress.
+ */
 @Composable
 fun ScoreScreen(vm: TallyViewModel, match: Match) {
     KeepScreenOn()
     var keypadFor by rememberSaveable { mutableStateOf<Int?>(null) }
-    var showHistory by rememberSaveable { mutableStateOf(false) }
+    var scoringRound by rememberSaveable { mutableStateOf(false) }
+    var editingRound by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showSheet by rememberSaveable { mutableStateOf(false) }
     var confirmNewTable by rememberSaveable { mutableStateOf(false) }
 
     val totals = match.totals
@@ -69,8 +74,9 @@ fun ScoreScreen(vm: TallyViewModel, match: Match) {
     Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(
             match = match,
+            canUndo = vm.canUndo,
             onUndo = vm::undo,
-            onHistory = { showHistory = true },
+            onSheet = { showSheet = true },
             onRematch = vm::rematch,
             onNewTable = { confirmNewTable = true },
         )
@@ -87,13 +93,29 @@ fun ScoreScreen(vm: TallyViewModel, match: Match) {
                     name = match.players[i].name,
                     color = match.players[i].color,
                     total = totals[i],
+                    thisRound = match.current[i],
                     place = places[i],
-                    leading = places[i] == 1 && match.entries.isNotEmpty(),
+                    leading = places[i] == 1 && (match.rounds.isNotEmpty() || match.currentStarted),
                     onMinus = { vm.add(i, -1, quick = true) },
                     onPlus = { vm.add(i, 1, quick = true) },
                     onKeypad = { keypadFor = i },
                 )
             }
+        }
+        Button(
+            onClick = { scoringRound = true },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .height(56.dp),
+        ) {
+            Text(
+                (if (match.currentStarted) "Finish round " else "Score round ") + match.roundNumber,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 
@@ -110,7 +132,48 @@ fun ScoreScreen(vm: TallyViewModel, match: Match) {
             )
         }
     }
-    if (showHistory) HistoryDialog(match, onRemove = vm::removeEntry, onDismiss = { showHistory = false })
+    if (scoringRound) {
+        RoundDialog(
+            title = "Round ${match.roundNumber}",
+            players = match.players,
+            before = totals.mapIndexed { i, t -> t - match.current[i] },
+            initial = match.current,
+            confirmLabel = "Finish round",
+            onSave = { points ->
+                vm.finishRound(points)
+                scoringRound = false
+            },
+            onDismiss = { scoringRound = false },
+        )
+    }
+    editingRound?.let { r ->
+        if (r in match.rounds.indices) {
+            RoundDialog(
+                title = "Edit round ${r + 1}",
+                players = match.players,
+                before = totals.mapIndexed { i, t -> t - match.rounds[r][i] },
+                initial = match.rounds[r],
+                confirmLabel = "Save",
+                onSave = { points ->
+                    vm.editRound(r, points)
+                    editingRound = null
+                },
+                onDelete = {
+                    vm.removeRound(r)
+                    editingRound = null
+                },
+                onDismiss = { editingRound = null },
+            )
+        }
+    }
+    if (showSheet) {
+        ScoreSheetDialog(
+            match,
+            onRound = { editingRound = it },
+            onCurrent = { scoringRound = true },
+            onDismiss = { showSheet = false },
+        )
+    }
     if (confirmNewTable) {
         AlertDialog(
             onDismissRequest = { confirmNewTable = false },
@@ -128,7 +191,14 @@ fun ScoreScreen(vm: TallyViewModel, match: Match) {
 }
 
 @Composable
-private fun TopBar(match: Match, onUndo: () -> Unit, onHistory: () -> Unit, onRematch: () -> Unit, onNewTable: () -> Unit) {
+private fun TopBar(
+    match: Match,
+    canUndo: Boolean,
+    onUndo: () -> Unit,
+    onSheet: () -> Unit,
+    onRematch: () -> Unit,
+    onNewTable: () -> Unit,
+) {
     var menu by rememberSaveable { mutableStateOf(false) }
     Row(
         Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 8.dp),
@@ -137,17 +207,18 @@ private fun TopBar(match: Match, onUndo: () -> Unit, onHistory: () -> Unit, onRe
         Column(Modifier.weight(1f)) {
             Text("Tallyho!", fontSize = 26.sp, fontWeight = FontWeight.Black, color = Board.Gold)
             Text(
-                buildString {
-                    append(match.target?.let { "Playing to $it" } ?: "No limit")
-                    append(" · ")
-                    append(if (match.lowWins) "lowest wins" else "highest wins")
-                },
+                listOfNotNull(
+                    "Round ${minOf(match.roundNumber, match.roundLimit ?: Int.MAX_VALUE)}" +
+                        (match.roundLimit?.let { " of $it" } ?: ""),
+                    match.target?.let { "to $it" },
+                    if (match.lowWins) "lowest wins" else "highest wins",
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = Board.Muted,
             )
         }
-        TextButton(onClick = onUndo, enabled = match.entries.isNotEmpty()) { Text("Undo") }
-        TextButton(onClick = onHistory) { Text("History") }
+        TextButton(onClick = onUndo, enabled = canUndo) { Text("Undo") }
+        TextButton(onClick = onSheet) { Text("Sheet") }
         Box {
             TextButton(onClick = { menu = true }, modifier = Modifier.semantics { contentDescription = "More" }) {
                 Text("⋮", fontSize = 22.sp)
@@ -194,6 +265,7 @@ private fun PlayerCard(
     name: String,
     color: Int,
     total: Int,
+    thisRound: Int,
     place: Int,
     leading: Boolean,
     onMinus: () -> Unit,
@@ -245,6 +317,14 @@ private fun PlayerCard(
                     color = Board.Muted,
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(start = 8.dp, bottom = 10.dp),
+                )
+            }
+            if (thisRound != 0) {
+                Text(
+                    "this round ${signed(thisRound)}",
+                    color = Board.Muted,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.testTag("round-$name"),
                 )
             }
         }
@@ -318,49 +398,11 @@ private fun KeypadDialog(name: String, color: Int, onDismiss: () -> Unit, onAppl
     )
 }
 
-/** Every score change, newest first, with the running total it made. Any one can be deleted. */
-@Composable
-private fun HistoryDialog(match: Match, onRemove: (Int) -> Unit, onDismiss: () -> Unit) {
-    val running = IntArray(match.players.size)
-    val rows = match.entries.mapIndexed { i, e ->
-        running[e.player] += e.points
-        Triple(i, e, running[e.player])
-    }.asReversed()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("History") },
-        text = {
-            if (rows.isEmpty()) {
-                Text("No scores yet.", color = Board.Muted)
-            } else {
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                    items(rows, key = { it.first }) { (index, entry, after) ->
-                        val p = match.players[entry.player]
-                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(10.dp).background(Board.player(p.color), RoundedCornerShape(5.dp)))
-                            Text(
-                                p.name,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f).padding(start = 10.dp),
-                            )
-                            Text(
-                                (if (entry.points > 0) "+" else "−") + kotlin.math.abs(entry.points),
-                                fontWeight = FontWeight.Bold,
-                                color = if (entry.points > 0) Board.Players[2] else Board.Players[0],
-                            )
-                            Text("→ $after", color = Board.Muted, modifier = Modifier.padding(start = 10.dp))
-                            TextButton(
-                                onClick = { onRemove(index) },
-                                modifier = Modifier.semantics { contentDescription = "Delete this entry" },
-                            ) { Text("✕") }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
-    )
+/** [n] with its sign, a real minus for negatives: "+5", "−3", "0". */
+internal fun signed(n: Int): String = when {
+    n > 0 -> "+$n"
+    n < 0 -> "−${-n.toLong()}"
+    else -> "0"
 }
 
 private fun ordinal(n: Int): String {

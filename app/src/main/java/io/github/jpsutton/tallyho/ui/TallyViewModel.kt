@@ -23,9 +23,16 @@ class TallyViewModel(app: Application) : AndroidViewModel(app) {
     val names = mutableStateListOf<String>().apply { addAll(lastSetup?.players?.map { it.name } ?: listOf("", "")) }
     val colors = mutableStateListOf<Int>().apply { addAll(lastSetup?.players?.map { it.color } ?: listOf(0, 1)) }
     var target: String by mutableStateOf(lastSetup?.target?.toString().orEmpty())
+    var roundLimit: String by mutableStateOf(lastSetup?.roundLimit?.toString().orEmpty())
     var lowWins: Boolean by mutableStateOf(lastSetup?.lowWins ?: false)
 
-    /** The player and time of the last +1/-1 tap, so a burst of taps makes one history entry. */
+    /** Earlier states of the match, newest last, for undo. Kept while the app runs, not saved. */
+    private val past = ArrayDeque<Match>()
+
+    var canUndo: Boolean by mutableStateOf(false)
+        private set
+
+    /** The player and time of the last +1/-1 tap, so a burst of taps is undone in one go. */
     private var lastTap: Pair<Int, Long>? = null
 
     fun addPlayer() {
@@ -50,55 +57,90 @@ class TallyViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setTargetText(text: String) {
-        target = text.filter(Char::isDigit).take(7).trimStart('0')
+        target = digits(text, 7)
     }
+
+    fun setRoundLimitText(text: String) {
+        roundLimit = digits(text, 3)
+    }
+
+    fun applyPreset(preset: Preset) {
+        target = preset.target?.toString().orEmpty()
+        roundLimit = preset.roundLimit?.toString().orEmpty()
+        lowWins = preset.lowWins
+    }
+
+    private fun digits(text: String, max: Int) = text.filter(Char::isDigit).take(max).trimStart('0')
 
     /** Start scoring the table on the setup screen. Blank names become "Player n". */
     fun start() {
         val players = names.mapIndexed { i, n -> Player(n.trim().ifEmpty { "Player ${i + 1}" }, colors[i]) }
-        val m = Match(players, target = target.toIntOrNull()?.takeIf { it > 0 }, lowWins = lowWins)
+        val m = Match(
+            players,
+            target = target.toIntOrNull()?.takeIf { it > 0 },
+            roundLimit = roundLimit.toIntOrNull()?.takeIf { it > 0 },
+            lowWins = lowWins,
+        )
         store.saveSetup(m)
-        update(m)
+        past.clear()
+        update(m, remember = false)
     }
 
-    /** Add [points] for [player]. A [quick] tap joins the player's last entry if it was a quick tap too. */
+    /** Add [points] for [player] to the round in progress. A [quick] tap right after one for the same player undoes with it. */
     fun add(player: Int, points: Int, quick: Boolean = false) {
         val m = match ?: return
         val now = SystemClock.elapsedRealtime()
         val tap = lastTap
-        val merge = quick && tap != null && tap.first == player && now - tap.second < MERGE_MS
+        val burst = quick && tap != null && tap.first == player && now - tap.second < BURST_MS
+        update(m.add(player, points), remember = !burst)
         lastTap = if (quick) player to now else null
-        update(m.add(player, points, merge))
+    }
+
+    /** Finish the round in progress with [points], one per player. */
+    fun finishRound(points: List<Int>) {
+        match?.let { update(it.finishRound(points)) }
+    }
+
+    fun editRound(index: Int, points: List<Int>) {
+        match?.let { if (index in it.rounds.indices) update(it.editRound(index, points)) }
+    }
+
+    fun removeRound(index: Int) {
+        match?.let { if (index in it.rounds.indices) update(it.removeRound(index)) }
     }
 
     fun undo() {
+        val previous = past.removeLastOrNull() ?: return
         lastTap = null
-        match?.let { update(it.undo()) }
-    }
-
-    fun removeEntry(index: Int) {
-        lastTap = null
-        match?.let { update(it.remove(index)) }
+        match = previous
+        store.saveMatch(previous)
+        canUndo = past.isNotEmpty()
     }
 
     fun rematch() {
-        lastTap = null
         match?.let { update(it.rematch()) }
     }
 
     /** Leave the match for the setup screen, to change the table. The match is gone. */
     fun newTable() {
         lastTap = null
+        past.clear()
+        canUndo = false
         match = null
         store.saveMatch(null)
     }
 
-    private fun update(next: Match) {
+    private fun update(next: Match, remember: Boolean = true) {
+        lastTap = null
+        match?.let { if (remember && it != next) past.addLast(it) }
+        while (past.size > UNDO_DEPTH) past.removeFirst()
+        canUndo = past.isNotEmpty()
         match = next
         store.saveMatch(next)
     }
 
     private companion object {
-        const val MERGE_MS = 2_000L
+        const val BURST_MS = 2_000L
+        const val UNDO_DEPTH = 100
     }
 }
