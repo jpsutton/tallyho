@@ -1,12 +1,19 @@
-# Test, lint and build the release APK on the staging -> release pull request, so a release is built once.
-# The APK is unsigned here; release.yml signs that artifact and publishes it without rebuilding.
-# Pull requests into staging do not run this (see checks.yml). workflow_dispatch runs it on any branch,
-# for testing the build itself.
+# Test, lint and build the release APK once per release: when the staging -> release pull request is opened
+# (or reopened, or marked ready for review). The APK is unsigned here; release.yml signs that artifact and
+# publishes it without rebuilding.
+#
+# Pushes to staging never build, not even while the release pull request is open: a push there does not
+# trigger this (no `synchronize`), and checks.yml then fails the pull request's `build-current` check until
+# staging's head is built again, with
+#   gh workflow run build.yml --ref staging
+# (or by closing and reopening the pull request). Pull requests into staging only run checks.yml (seconds).
+# workflow_dispatch also builds any other branch, for testing the build itself.
 name: build
 
 on:
   pull_request:
     branches: [release]
+    types: [opened, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +26,8 @@ concurrency:
 
 jobs:
   android:
+    # A draft release pull request builds when it is marked ready for review.
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
