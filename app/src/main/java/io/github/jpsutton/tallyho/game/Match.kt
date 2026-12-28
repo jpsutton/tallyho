@@ -3,34 +3,47 @@ package io.github.jpsutton.tallyho.game
 /** A player at the table. [color] indexes the UI palette, so it survives a theme change. */
 data class Player(val name: String, val color: Int)
 
-/** One score change: [points] (negative to take points away) for the player at index [player]. */
-data class Entry(val player: Int, val points: Int)
-
 /**
- * A game being scored: who plays, every score change in order, and how it ends.
+ * A game being scored, round by round: who plays, each finished round's points, and how the game ends.
  *
- * Scores are not stored, only the [entries]; a total is the sum of a player's entries, so undo and deleting an old
- * entry are exact.
+ * A round holds any number of points for every player, positive or negative (Shanghai rummy's penalty cards,
+ * a Scrabble turn, a bid made or missed). Points can also go into the [current] round a few at a time (the +1/-1
+ * buttons) before it is finished with [finishRound].
  *
- * @property target the score that ends the game when a player reaches it, or null to play without a limit.
- * @property lowWins true for games where the lowest score wins (golf, Hearts): reaching [target] then ends the game
- *   and the player furthest below it wins.
+ * @property rounds the finished rounds, oldest first; each has one entry per player, in player order.
+ * @property current the round in progress, one entry per player; all zeros when nothing is scored in it yet.
+ * @property target the score that ends the game when a player reaches it, or null for no target.
+ * @property roundLimit the number of rounds that ends the game (7 for Shanghai rummy), or null for no limit.
+ * @property lowWins true for games where the lowest score wins (Shanghai rummy, golf, Hearts). Reaching [target]
+ *   still ends the game, and the lowest total then wins.
  */
 data class Match(
     val players: List<Player>,
-    val entries: List<Entry> = emptyList(),
+    val rounds: List<List<Int>> = emptyList(),
+    val current: List<Int> = List(players.size) { 0 },
     val target: Int? = null,
+    val roundLimit: Int? = null,
     val lowWins: Boolean = false,
 ) {
     init {
         require(players.size in MIN_PLAYERS..MAX_PLAYERS) { "${players.size} players" }
-        require(entries.all { it.player in players.indices }) { "entry for a player who is not playing" }
+        require(rounds.all { it.size == players.size }) { "round without one score per player" }
+        require(current.size == players.size) { "current round without one score per player" }
         require(target == null || target > 0) { "target $target" }
+        require(roundLimit == null || roundLimit > 0) { "round limit $roundLimit" }
     }
 
-    /** Each player's total, in player order. */
+    /** Each player's total, the round in progress included, in player order. */
     val totals: List<Int>
-        get() = IntArray(players.size).also { t -> entries.forEach { t[it.player] += it.points } }.toList()
+        get() = players.indices.map { p -> rounds.sumOf { it[p] } + current[p] }
+
+    /** The number of the round in progress, from 1. */
+    val roundNumber: Int
+        get() = rounds.size + 1
+
+    /** True once points are scored in the round in progress. */
+    val currentStarted: Boolean
+        get() = current.any { it != 0 }
 
     /**
      * Each player's place, in player order: 1 for the lead. Tied players share a place and the next one skips
@@ -42,9 +55,12 @@ data class Match(
             return t.map { mine -> 1 + t.count { better(it, mine) } }
         }
 
-    /** True once a player reached [target]. The game can still be scored on: it is up to the table to stop. */
+    /**
+     * True once a player reached [target] or the last of [roundLimit] rounds is finished. The game can still be
+     * scored on: it is up to the table to stop.
+     */
     val isOver: Boolean
-        get() = target != null && totals.any { it >= target }
+        get() = (target != null && totals.any { it >= target }) || (roundLimit != null && rounds.size >= roundLimit)
 
     /** The leading players once [isOver], more than one on a tie; empty while the game is on. */
     val winners: List<Int>
@@ -53,30 +69,39 @@ data class Match(
     /** True if [a] ranks ahead of [b]. */
     private fun better(a: Int, b: Int) = if (lowWins) a < b else a > b
 
-    /** Add [points] for [player]. With [merge], the points join the last entry if it is the same player's. */
-    fun add(player: Int, points: Int, merge: Boolean = false): Match {
+    /** Add [points] for [player] to the round in progress. */
+    fun add(player: Int, points: Int): Match {
         require(player in players.indices)
-        val last = entries.lastOrNull()
-        if (merge && last != null && last.player == player) {
-            val sum = last.points + points
-            return copy(entries = entries.dropLast(1) + listOfNotNull(Entry(player, sum).takeIf { sum != 0 }))
-        }
-        if (points == 0) return this
-        return copy(entries = entries + Entry(player, points))
+        return copy(current = current.mapIndexed { i, v -> if (i == player) v + points else v })
     }
 
-    /** Remove the latest entry. */
-    fun undo(): Match = copy(entries = entries.dropLast(1))
+    /** Finish the round in progress with [points], one per player (replacing what [current] held). */
+    fun finishRound(points: List<Int> = current): Match {
+        require(points.size == players.size)
+        return copy(rounds = rounds + listOf(points), current = List(players.size) { 0 })
+    }
 
-    /** Remove the entry at [index] of [entries]. */
-    fun remove(index: Int): Match = copy(entries = entries.filterIndexed { i, _ -> i != index })
+    /** Change the points of the finished round at [index]. */
+    fun editRound(index: Int, points: List<Int>): Match {
+        require(index in rounds.indices && points.size == players.size)
+        return copy(rounds = rounds.mapIndexed { i, r -> if (i == index) points else r })
+    }
+
+    /** Remove the finished round at [index]; later rounds move up. */
+    fun removeRound(index: Int): Match {
+        require(index in rounds.indices)
+        return copy(rounds = rounds.filterIndexed { i, _ -> i != index })
+    }
 
     /** The same table, scores back to zero. */
-    fun rematch(): Match = copy(entries = emptyList())
+    fun rematch(): Match = copy(rounds = emptyList(), current = List(players.size) { 0 })
 
     companion object {
         const val MIN_PLAYERS = 2
         const val MAX_PLAYERS = 12
         const val MAX_NAME = 24
+
+        /** The largest number of points one round takes for one player, either way. */
+        const val MAX_POINTS = 999_999
     }
 }

@@ -1,12 +1,14 @@
 # Tallyho
 
-A score keeper for Android, for board and card games with 2 to 12 players. Each player gets a card with their total,
-big **+1** / **−1** buttons and a keypad for any amount. Quick taps are grouped into one history entry; **Undo**
-takes back the last change and **History** lets you delete any one.
+A score keeper for Android, for board and card games with 2 to 12 players. Score a whole round at once (any points
+for every player, positive or negative), or a player at a time with big **+1** / **−1** buttons and a keypad.
 
-- Optional target score: Tallyho calls the winner when someone reaches it.
-- **Lowest score wins** for golf, Hearts and the like.
-- The leader wears a crown; ties share a place.
+- **Rounds**: tap **Score round** and enter everyone's points, e.g. the cards left in hand after a round of
+  Shanghai rummy. The **Sheet** shows every round; tap one to fix or delete it.
+- **How it ends**: an optional target score and/or number of rounds, and **Lowest score wins** for Shanghai rummy,
+  golf, Hearts and the like. Presets fill these in (Shanghai rummy: 7 rounds, lowest wins). Tallyho calls the
+  winner when the game ends.
+- **Undo** takes back the last change; the leader wears a crown and ties share a place.
 - **Rematch** zeroes the scores and keeps the table; the last table is filled in for next time.
 
 The game in progress is saved, and the screen stays on while the board is up. No ads, accounts or network access.
@@ -42,18 +44,25 @@ scripts/docker-gradle.sh test lint assembleRelease   # same, in a container; no 
 
 ## Layout
 
-- `app/src/main/java/io/github/jpsutton/tallyho/game/`: the scoring model, with no Android dependencies (`Match`,
-  `MatchCodec`). JVM unit tests are in `app/src/test`.
+- `app/src/main/java/io/github/jpsutton/tallyho/game/`: the scoring model, with no Android dependencies (`Match`:
+  players, rounds and how the game ends; `MatchCodec`: its saved form). JVM unit tests are in `app/src/test`.
 - `.../ui/`: Jetpack Compose screens and the `TallyViewModel`; `.../data/Store.kt`: the saved match and last table.
 - `packaging/fdroid/`: F-Droid metadata and icon. `scripts/ci/`: release scripts.
 
 ## Branches and releases
 
-Changes go feature branch -> pull request into `staging` (static checks only, no build) -> pull request
-`staging` -> `release`. The `release` pull request runs the tests, lint and release build (`build.yml`). Merge it with
-"Create a merge commit" after bumping `VERSION_NAME` in `gradle.properties`; `release.yml` then signs that build's
-APK without rebuilding, tags `v<version>`, creates a GitHub release and updates the F-Droid repository on the
-`gh-pages` branch.
+Changes go feature branch -> pull request into `staging` -> pull request `staging` -> `release`. Each release is
+built exactly once:
+
+- Pull requests into `staging` run only `checks.yml`: shellcheck, actionlint and branch/version rules, in seconds.
+  No Gradle. Pushes to `staging` run nothing.
+- Opening the `staging` -> `release` pull request (or marking it ready for review) runs the tests, lint and release
+  build (`build.yml`) once. Bump `VERSION_NAME` in `gradle.properties` before opening it.
+- Pushing more to `staging` while that pull request is open does not rebuild. Its `build-current` check fails
+  instead; build the new head once with `gh workflow run build.yml --ref staging` (or close and reopen the pull
+  request), then re-run the check.
+- Merge it with "Create a merge commit"; `release.yml` then signs that build's APK without rebuilding, tags
+  `v<version>`, creates a GitHub release and updates the F-Droid repository on the `gh-pages` branch.
 
 ### Release keys
 

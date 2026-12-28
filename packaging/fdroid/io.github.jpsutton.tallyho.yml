@@ -10,14 +10,15 @@ AutoName: Tallyho
 Name: Tallyho
 Summary: Score keeper for board and card games with two or more players
 Description: |-
-  Tallyho keeps score for any game with 2 to 12 players: board games, card games, darts, Scrabble night.
+  Tallyho keeps score for any game with 2 to 12 players: Shanghai rummy, Hearts, golf, Scrabble night.
 
-  Each player gets a card with their total, big +1 and -1 buttons, and a keypad for any amount. Quick taps
-  are grouped into one history entry; undo the last change, or open the history and delete any one.
+  Score a whole round at once, any points for every player, positive or negative, or a player at a time
+  with big +1 and -1 buttons and a keypad. The score sheet shows every round; tap one to fix or delete it.
+  Undo takes back the last change.
 
-  Optionally play to a target score, and pick whether the highest or the lowest score wins (golf, Hearts).
-  Tallyho shows who leads and calls the winner when someone reaches the target. Rematch keeps the table and
-  zeroes the scores.
+  Optionally play to a target score or a number of rounds, and pick whether the highest or the lowest
+  score wins. Presets fill these in, such as Shanghai rummy (7 rounds, lowest wins). Tallyho shows who
+  leads and calls the winner when the game ends. Rematch keeps the table and zeroes the scores.
 
   The game in progress is saved, the screen stays on while the board is up, and the last table is remembered.
   There are no ads, accounts or network access.
