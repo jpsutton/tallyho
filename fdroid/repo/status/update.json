@@ -1,0 +1,39 @@
+{
+  "/etc/issue.net": "Ubuntu 24.04.5 LTS",
+  "antiFeatures": {},
+  "apksigner": "/usr/local/lib/android/sdk/build-tools/37.0.0/apksigner",
+  "archivePolicy0": [],
+  "commandLine": [
+    "/opt/pipx_bin/fdroid update",
+    "--pretty",
+    "--delete-unknown"
+  ],
+  "disabled": [],
+  "endTimestamp": 1798476973757,
+  "failedBuilds": {},
+  "jarsigner": "/usr/bin/jarsigner",
+  "keytool": "/usr/bin/keytool",
+  "needsUpdate": [
+    "io.github.jpsutton.tallyho"
+  ],
+  "noPackages": [
+    "io.github.jpsutton.tallyho"
+  ],
+  "noUpdateCheck": [
+    "io.github.jpsutton.tallyho"
+  ],
+  "stages": {
+    "archive_old_apks archive": 1798476967614,
+    "delete_disabled_builds": 1798476966952,
+    "index.make archive": 1798476967615,
+    "index.make repo": 1798476970767,
+    "prepare_apps archive": 1798476967615,
+    "prepare_apps repo": 1798476970766,
+    "process_apks": 1798476966953,
+    "read_added_date_from_all_apks": 1798476967614,
+    "remove_apks": 1798476967613,
+    "scan_repo_files": 1798476967612
+  },
+  "startTimestamp": 1798476966000,
+  "subcommand": "update"
+}

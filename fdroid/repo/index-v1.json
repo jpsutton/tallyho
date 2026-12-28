@@ -1,0 +1,89 @@
+{
+  "repo": {
+    "timestamp": 1798476970000,
+    "version": 20002,
+    "name": "Tallyho",
+    "icon": "icon.png",
+    "address": "https://jpsutton.github.io/tallyho/fdroid/repo",
+    "description": "Tallyho, a score keeper for board and card games with two or more players. Built and signed by the release workflow of https://github.com/jpsutton/tallyho."
+  },
+  "requests": {
+    "install": [],
+    "uninstall": []
+  },
+  "apps": [
+    {
+      "categories": [
+        "Games"
+      ],
+      "changelog": "https://github.com/jpsutton/tallyho/releases",
+      "suggestedVersionCode": "200",
+      "description": "Tallyho keeps score for any game with 2 to 12 players: Shanghai rummy, Hearts, golf, Scrabble night.\n\nScore a whole round at once, any points for every player, positive or negative, or a player at a time\nwith big +1 and -1 buttons and a keypad. The score sheet shows every round; tap one to fix or delete it.\nUndo takes back the last change.\n\nOptionally play to a target score or a number of rounds, and pick whether the highest or the lowest\nscore wins. Presets fill these in, such as Shanghai rummy (7 rounds, lowest wins). Tallyho shows who\nleads and calls the winner when the game ends. Rematch keeps the table and zeroes the scores.\n\nThe game in progress is saved, the screen stays on while the board is up, and the last table is remembered.\nThere are no ads, accounts or network access.",
+      "issueTracker": "https://github.com/jpsutton/tallyho/issues",
+      "license": "MIT",
+      "name": "Tallyho",
+      "sourceCode": "https://github.com/jpsutton/tallyho",
+      "summary": "Score keeper for board and card games with two or more players",
+      "webSite": "https://github.com/jpsutton/tallyho",
+      "added": 1798475206000,
+      "packageName": "io.github.jpsutton.tallyho",
+      "lastUpdated": 1798476967000
+    }
+  ],
+  "packages": {
+    "io.github.jpsutton.tallyho": [
+      {
+        "added": 1798476967000,
+        "apkName": "tallyho-0.2.0.apk",
+        "hash": "93f679d1f5be1001904ba10ee7480fa451adb8992700c66efc7542b89bb31276",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "nativecode": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "packageName": "io.github.jpsutton.tallyho",
+        "sig": "b56e332402c6d45ce43ba1dd14edff5e",
+        "signer": "8b3ec06becf6008f9e5cd26732bc90a733e044c31a4c8c1d8dba310a272c766a",
+        "size": 1306200,
+        "targetSdkVersion": 37,
+        "uses-permission": [
+          [
+            "io.github.jpsutton.tallyho.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 200,
+        "versionName": "0.2.0"
+      },
+      {
+        "added": 1798475206000,
+        "apkName": "tallyho-0.1.0.apk",
+        "hash": "d73ca5120778479fadc67fd517d6afcfef4eb51305abd17fea6730c24c8eb69b",
+        "hashType": "sha256",
+        "minSdkVersion": 26,
+        "nativecode": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "packageName": "io.github.jpsutton.tallyho",
+        "sig": "b56e332402c6d45ce43ba1dd14edff5e",
+        "signer": "8b3ec06becf6008f9e5cd26732bc90a733e044c31a4c8c1d8dba310a272c766a",
+        "size": 1289816,
+        "targetSdkVersion": 37,
+        "uses-permission": [
+          [
+            "io.github.jpsutton.tallyho.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 100,
+        "versionName": "0.1.0"
+      }
+    ]
+  }
+}

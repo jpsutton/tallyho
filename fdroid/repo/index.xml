@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fdroid>
+	<repo icon="icon.png" name="Tallyho" pubkey="308204ef308202d7a00302010202081b827122afa8bf65300d06092a864886f70d01010c05003025312330210603550403131a54616c6c79686f20462d44726f6964207265706f7369746f72793020170d3236313232383136323035345a180f32303534303531353136323035345a3025312330210603550403131a54616c6c79686f20462d44726f6964207265706f7369746f727930820222300d06092a864886f70d01010105000382020f003082020a0282020100b54bcf0e8f6d7f56a8a7e1bf842023df147b7326b009326c54e52d9ee9f2718cf8c4eaf29f03228bd253758f1068b9caaebe2468764fd8fee5fce090dc9e2c1f0397ec25124d2392538655099ec995033cd4a09629aceeafc2b63f159a5c626204c09d920bbcd01179c7c2ee8b25caa2f33fdb883cc8d310a3edbb5bbaaf2c067c12b473878c16947bb7c91438ea5cef9f66f56d186aef0e620f007805698e5c4f7a6f9eb422e73e64758797623444f97a8fa812bc2085698a940f29df5754f62baa7f6843edfe5eb63c207583fb28f6e49ac45ec49867e62375e397ceb34b0a57f696c034836bfb61a20e53fd2239d73a3c461d0ffd083a61bd7b5cc9a326969b855aaa6b686123a045743d1762b48d9bac0ec7beb95ef78e408a3b3a6e7126b4f388ea64b96ef494ffacaeac6464c5c23865c1483b6f55b118b1d174f2d63b90e50d1be42969c090d80c48defd76ddf057d2d2dcde7cfcb5b7d719242ceec6001353ed1c277f266468b0c86483e79f69f578e7c03541ccc2efd29fd5ce5aeba5b2f943ec9a7de89f1dc033bc2fee9c9de8a1bfdfd1e1902fa76ae2a87c4a4e99b9ce002b75f53ff81b03113de9a4b8a84b6a530b9c71d4ffe3fdd69c264bc73b09980f86c4e49917d6ba092e7fbf3071573199f5d0843aeb40365c3415d4876b6c0b6744526cc52916b688c7f2ed84aeb1f2eba966bba637c1bd20e55f08070203010001a321301f301d0603551d0e04160414c60ec905adb5f9369090fc49a32f3b6a85bb4c08300d06092a864886f70d01010c05000382020100550a65acd6d454c7db42215b5d8d86cdfd3db91cbb624b568b417cff76820ff8190f83be15807d7a99839337fdefb09e5b538833c2cf27d15a7417fc5f2961d83866547465342cc9f938ed9401a0eebc17867220a38a3c11e46735819371849b7ff348b9533b1de80c11b6a1257b70a7090fa07ebae1a5d7cb5755986c1bb1c961c0c50b805b4385769cb3483c612ef4748331cde12b02c4e3e9e475ecd56596bb80ac6f2042f3c31e5108d4e91f0006eeedfc247d06be7ccec2dfd8c293856418346c405acfd016a7b0b912c9f87082687f960576696eadb233bbb4ed08ccff50f1d4527395b3dfbe6745af7f2495fdceb2f741f31b233ff3a2a02c418351ab7ac24aeab5d7c482cb1d81baa32ff2fc62f37c724f44b1a6d97e0169a89efab00e53f36b28786460e58e186ce907a817ce1faf99fe826eb3e5c7fab2426317768bef9080e809417ab1f852a41216ccb67c66ce2f0de0eb0675b4545e3b9c2f681d8c6206c3f225dedcbbb00b4408fdee71d4cb55d9fe12ed3f1bf8be4a1b5101cc05e6bab4eb9a9543b808b1bbacfb7729c1bd2e1043fd694972aaba0a0699290e8fb149abf6af3f1630b6102748e4513e4bae114fb620d3b160883dd0ee2d4ae3196ff726964092d24bfa988c15eb6cb099d40332adf78cf7c89d31650aa03c6a7e6b209ba5eb529718774476eb7503b77302cb87c7c93aae50b58922ba1f50" timestamp="1798476970" url="https://jpsutton.github.io/tallyho/fdroid/repo" version="20002">
+		<description>Tallyho, a score keeper for board and card games with two or more players. Built and signed by the release workflow of https://github.com/jpsutton/tallyho.</description>
+	</repo>
+	<application id="io.github.jpsutton.tallyho">
+		<id>io.github.jpsutton.tallyho</id>
+		<added>2026-12-28</added>
+		<lastupdated>2026-12-28</lastupdated>
+		<name>Tallyho</name>
+		<summary>Score keeper for board and card games with two or more players</summary>
+		<desc>Tallyho keeps score for any game with 2 to 12 players: Shanghai rummy, Hearts, golf, Scrabble night.
+
+Score a whole round at once, any points for every player, positive or negative, or a player at a time
+with big +1 and -1 buttons and a keypad. The score sheet shows every round; tap one to fix or delete it.
+Undo takes back the last change.
+
+Optionally play to a target score or a number of rounds, and pick whether the highest or the lowest
+score wins. Presets fill these in, such as Shanghai rummy (7 rounds, lowest wins). Tallyho shows who
+leads and calls the winner when the game ends. Rematch keeps the table and zeroes the scores.
+
+The game in progress is saved, the screen stays on while the board is up, and the last table is remembered.
+There are no ads, accounts or network access.</desc>
+		<license>MIT</license>
+		<categories>Games</categories>
+		<category>Games</category>
+		<web>https://github.com/jpsutton/tallyho</web>
+		<source>https://github.com/jpsutton/tallyho</source>
+		<tracker>https://github.com/jpsutton/tallyho/issues</tracker>
+		<changelog>https://github.com/jpsutton/tallyho/releases</changelog>
+		<marketversion></marketversion>
+		<marketvercode>200</marketvercode>
+		<package>
+			<version>0.2.0</version>
+			<versioncode>200</versioncode>
+			<apkname>tallyho-0.2.0.apk</apkname>
+			<hash type="sha256">93f679d1f5be1001904ba10ee7480fa451adb8992700c66efc7542b89bb31276</hash>
+			<size>1306200</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>37</targetSdkVersion>
+			<added>2026-12-28</added>
+			<sig>b56e332402c6d45ce43ba1dd14edff5e</sig>
+			<permissions>io.github.jpsutton.tallyho.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a,armeabi-v7a,x86,x86_64</nativecode>
+		</package>
+		<package>
+			<version>0.1.0</version>
+			<versioncode>100</versioncode>
+			<apkname>tallyho-0.1.0.apk</apkname>
+			<hash type="sha256">d73ca5120778479fadc67fd517d6afcfef4eb51305abd17fea6730c24c8eb69b</hash>
+			<size>1289816</size>
+			<sdkver>26</sdkver>
+			<targetSdkVersion>37</targetSdkVersion>
+			<added>2026-12-28</added>
+			<sig>b56e332402c6d45ce43ba1dd14edff5e</sig>
+			<permissions>io.github.jpsutton.tallyho.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<nativecode>arm64-v8a,armeabi-v7a,x86,x86_64</nativecode>
+		</package>
+	</application>
+</fdroid>
